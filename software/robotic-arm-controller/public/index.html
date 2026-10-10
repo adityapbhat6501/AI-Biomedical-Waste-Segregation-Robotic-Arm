@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-DOF Robotic Arm Control</title>
+  <meta name="description" content="Local web-based control dashboard for 5-servo robotic arm — 4× MG996R + 1× MG90S via ESP32 and PCA9685." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ═══════════════════════════════════════ HEADER ══ -->
+  <header class="app-header">
+    <div class="header-brand">
+      <h1>6-DOF ROBOTIC ARM CONTROL</h1>
+      <span class="header-subtitle">4× MG996R &nbsp;·&nbsp; 1× MG90S &nbsp;·&nbsp; PCA9685 &nbsp;·&nbsp; ESP32</span>
+    </div>
+    <div class="header-right">
+      <div id="conn-badge" class="conn-badge">
+        <span class="conn-dot"></span>
+        <span id="conn-text">DISCONNECTED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════ MAIN GRID ══ -->
+  <div class="main-grid">
+
+    <!-- ── Left Column ────────────────────────────────── -->
+    <div class="col-left">
+
+      <!-- Connection Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Serial Connection</span>
+          <button id="btn-refresh-ports" class="btn btn-sm btn-secondary" data-tip="Refresh port list">⟳ Refresh</button>
+        </div>
+        <div class="panel-body">
+          <div class="conn-row">
+            <div class="select-wrapper" style="max-width:200px;">
+              <select id="port-select">
+                <option value="">Scanning ports…</option>
+              </select>
+            </div>
+            <button id="btn-connect"    class="btn btn-primary">Connect</button>
+            <button id="btn-disconnect" class="btn btn-secondary" disabled>Disconnect</button>
+            <button id="btn-ping"       class="btn btn-secondary btn-sm" data-tip="Send PING to ESP32" disabled>PING</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Servo Controls -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Joint Control</span>
+          <span class="text-sm text-dim mono" id="servo-panel-status">5 channels</span>
+        </div>
+        <div class="panel-body" style="padding-bottom:8px;">
+          <!-- Servo cards injected by app.js -->
+          <div id="servo-grid" class="servo-grid"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Commands</span>
+        </div>
+        <div class="panel-body">
+          <div class="action-row">
+            <button id="btn-home"   class="btn btn-success btn-home"  disabled>⌂ HOME</button>
+            <button id="btn-stop"   class="btn btn-danger  btn-stop"  disabled>⛔ EMERGENCY STOP</button>
+            <button id="btn-resume" class="btn btn-warn    btn-resume" disabled style="display:none;">▶ RESUME</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Right Column ───────────────────────────────── -->
+    <div class="col-right">
+
+      <!-- Saved Positions -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Saved Positions</span>
+        </div>
+        <div class="panel-body">
+          <!-- Save form -->
+          <div class="save-position-form">
+            <input id="pos-name-input" class="input-text" type="text"
+                   placeholder="Position name (e.g. PICK)" maxlength="20" />
+            <button id="btn-save-pos" class="btn btn-primary btn-sm" disabled>Save</button>
+          </div>
+
+          <!-- Positions list -->
+          <div id="positions-list" class="positions-list">
+            <div class="empty-state">
+              <div class="empty-icon">📍</div>
+              No saved positions yet.<br/>Move to a configuration and click Save.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motion Sequences -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Motion Sequence</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- Running indicator -->
+          <div id="seq-progress" class="seq-progress">
+            <div class="seq-spinner"></div>
+            <span id="seq-progress-text">Executing step 1 of 4…</span>
+            <button id="btn-seq-abort" class="btn btn-danger btn-sm ml-auto">Abort</button>
+          </div>
+
+          <!-- Step list -->
+          <div id="sequence-steps" class="sequence-builder" style="margin-bottom:10px;">
+            <div class="empty-state" id="seq-empty">
+              <div class="empty-icon">⚡</div>
+              No steps. Add saved positions below.
+            </div>
+          </div>
+
+          <!-- Add step row -->
+          <div class="seq-add-row">
+            <div class="select-wrapper" style="flex:1;">
+              <select id="seq-pos-select">
+                <option value="">Select position…</option>
+              </select>
+            </div>
+            <button id="btn-seq-add" class="btn btn-secondary btn-sm">+ Add</button>
+          </div>
+
+          <!-- Loop count -->
+          <div class="seq-loop-row" style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+            <span class="text-sm text-dim" style="white-space:nowrap;">🔁 Loop count</span>
+            <input type="number" id="seq-loop-count" min="1" max="9999" value="1" step="1"
+                   style="width:72px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);
+                          background:var(--surface-2);color:var(--text);font-size:0.85rem;text-align:center;"
+                   data-tip="Number of times to repeat the full sequence" />
+            <span class="text-sm text-dim">time(s)</span>
+          </div>
+
+          <!-- Controls -->
+          <div class="sequence-controls" style="margin-top:10px;">
+            <button id="btn-seq-run"   class="btn btn-primary" style="flex:1;" disabled>▶ Run Sequence</button>
+            <button id="btn-seq-clear" class="btn btn-secondary btn-sm" data-tip="Clear all steps">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Position Customizer -->
+      <div class="panel" id="panel-home-config">
+        <div class="panel-header" id="home-config-toggle" style="cursor:pointer;" title="Click to expand/collapse">
+          <span class="panel-title">⌂ Home Position</span>
+          <span class="text-sm text-dim" id="home-config-chevron">▶ expand</span>
+        </div>
+        <div class="panel-body" id="home-config-body" style="display:none;">
+          <p class="text-sm text-dim" style="margin:0 0 12px;">
+            Set the angle each servo returns to when you press <strong>HOME</strong>. Click <em>Save Home</em> to persist to config.
+          </p>
+          <div id="home-sliders-grid" class="home-sliders-grid"></div>
+          <div style="display:flex;gap:8px;margin-top:14px;align-items:center;">
+            <button id="btn-home-use-current" class="btn btn-secondary btn-sm" data-tip="Capture current slider positions as home">
+              ↓ Use Current
+            </button>
+            <button id="btn-save-home" class="btn btn-primary btn-sm" style="margin-left:auto;">
+              💾 Save Home
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debug Console -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Debug Console</span>
+          <button id="btn-clear-log" class="btn btn-sm btn-secondary">Clear</button>
+        </div>
+        <div class="panel-body" style="padding:12px;">
+          <div id="console-log" class="console-wrap">
+            <div class="log-line"><span class="log-ts">--:--:--</span><span class="log-info">Waiting for connection…</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /main-grid -->
+
+</div><!-- /app-shell -->
+
+<!-- Notification stack -->
+<div id="notif-stack" class="notif-stack"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

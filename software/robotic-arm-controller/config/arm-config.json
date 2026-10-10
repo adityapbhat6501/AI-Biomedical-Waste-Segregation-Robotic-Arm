@@ -1,0 +1,66 @@
+{
+  "_comment": "All angle and pulse values are initial placeholders. Calibrate against physical hardware before use.",
+  "servos": {
+    "base": {
+      "channel": 0,
+      "type": "MG996R",
+      "label": "BASE",
+      "minAngle": 10,
+      "maxAngle": 170,
+      "homeAngle": 90,
+      "minPulse": 500,
+      "maxPulse": 2500
+    },
+    "shoulder": {
+      "channel": 1,
+      "type": "MG996R",
+      "label": "SHOULDER",
+      "minAngle": 20,
+      "maxAngle": 150,
+      "homeAngle": 90,
+      "minPulse": 500,
+      "maxPulse": 2500
+    },
+    "elbow": {
+      "channel": 2,
+      "type": "MG996R",
+      "label": "ELBOW",
+      "minAngle": 10,
+      "maxAngle": 160,
+      "homeAngle": 155,
+      "minPulse": 500,
+      "maxPulse": 2500
+    },
+    "wrist": {
+      "channel": 3,
+      "type": "MG996R",
+      "label": "WRIST",
+      "minAngle": 10,
+      "maxAngle": 170,
+      "homeAngle": 165,
+      "minPulse": 500,
+      "maxPulse": 2500
+    },
+    "gripper": {
+      "channel": 4,
+      "type": "MG90S",
+      "label": "GRIPPER",
+      "minAngle": 20,
+      "maxAngle": 100,
+      "homeAngle": 58,
+      "minPulse": 600,
+      "maxPulse": 2400
+    }
+  },
+  "movement": {
+    "step": 1,
+    "delayMs": 15
+  },
+  "serial": {
+    "baud": 115200
+  },
+  "server": {
+    "port": 3000,
+    "commandThrottleMs": 30
+  }
+}
