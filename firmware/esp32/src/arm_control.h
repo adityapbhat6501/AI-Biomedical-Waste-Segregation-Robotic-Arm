@@ -91,6 +91,11 @@ void arm_home(void);
 void arm_pick_object(void);
 
 /**
+ * @brief Execute a targeted pick-up sequence at custom joint coordinates.
+ */
+void arm_pick_object_at(uint8_t base_deg, uint8_t shoulder_deg, uint8_t elbow_deg, uint8_t wrist_deg);
+
+/**
  * @brief Drop the held object into the red (infectious) waste bin.
  *
  * @details

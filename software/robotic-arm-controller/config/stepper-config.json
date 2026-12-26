@@ -1,0 +1,23 @@
+{
+  "port": "COM3",
+  "baud": 115200,
+  "base": {
+    "min": -180,
+    "max": 180,
+    "homeAngle": 90,
+    "gearRatio": 1,
+    "sign": 1,
+    "maxSteps": 1600
+  },
+  "shoulder": {
+    "min": -180,
+    "max": 180,
+    "homeAngle": 90,
+    "gearRatio": 1,
+    "sign": 1,
+    "maxSteps": 1600
+  },
+  "maxSpeed": 800,
+  "accel": 1200,
+  "pingMs": 1000
+}

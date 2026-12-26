@@ -378,23 +378,89 @@ All commands are newline-terminated (`\n`). Baud rate: **115200**.
 
 ---
 
+## 19. Vision & Live Red-Object Tracking
+
+A dedicated, isolated vision tracking pipeline is integrated into the web dashboard.
+
+### Architecture
+
+```
+Laptop Camera
+     │
+     ▼
+Python / OpenCV (tracker.py)
+  • Dual HSV Hue filter: [0–10] & [170–180]
+  • Morphological noise reduction (Open / Close)
+  • Contour area thresholding & bounding box
+  • Real-time center marker & coordinates overlay
+     │  (stdout JSON / base64 JPEG)
+     ▼
+Node.js Backend (server.js)
+  • Process lifecycle management (start / stop / error recovery)
+  • WebSocket broadcast (`vision` & `visionStatus` events)
+     │  (WebSocket)
+     ▼
+Website Dashboard (index.html + app.js)
+  • Vision & Object Tracking Panel
+  • Live video stream, bounding box, center coordinates, status badges
+```
+
+> 🛡️ **Safety Guarantee**: The vision pipeline operates in total isolation from the serial communication port and robotic arm controller. No automatic arm movement or joint commands are issued from camera tracking.
+
+### Prerequisites
+
+Python 3.8+ with OpenCV and NumPy:
+```bash
+pip install opencv-python numpy
+```
+
+### Usage
+
+1. Start the controller server:
+   ```bash
+   npm start
+   ```
+2. Open `http://localhost:3000` in your browser.
+3. In the **Vision & Object Tracking** panel, click **▶ Start Tracking**.
+4. The laptop camera initializes and streams the workspace live.
+5. Present a red object to the camera:
+   - A bounding box and `"RED OBJECT"` banner appear around the object.
+   - The center crosshair and pixel coordinates update in real time.
+   - The status changes to **RED OBJECT DETECTED**.
+   - Removing the object resets the status to **NO RED OBJECT** and clears coordinates.
+6. Click **⏹ Stop Tracking** to release the camera.
+
+### Configuration
+
+Tunable thresholds are located in [`config/vision-config.json`](config/vision-config.json):
+- `camera`: Camera index (default: `0`)
+- `width` / `height`: Stream resolution (default: `480` × `360`)
+- `fps`: Target frame rate (default: `20`)
+- `minArea`: Minimum pixel area to consider a detection valid (default: `400`)
+- `hsv`: Dual-range HSV hue, saturation, and value thresholds
+
+---
+
 ## Project Structure
 
 ```
 robotic-arm-controller/
-├── server.js              ← Node.js backend (Express + SerialPort + WebSocket)
+├── server.js              ← Node.js backend (Express + SerialPort + WebSocket + Vision)
 ├── package.json
 ├── README.md
 ├── config/
-│   └── arm-config.json    ← Per-servo calibration, limits, home angles
+│   ├── arm-config.json    ← Per-servo calibration, limits, home angles
+│   └── vision-config.json ← Camera index, HSV thresholds, resolution
 ├── firmware/
 │   └── robotic_arm_esp32.ino
+├── vision/
+│   └── tracker.py         ← OpenCV red-object tracker & streamer
 └── public/
-    ├── index.html          ← Dashboard UI
-    ├── style.css
-    └── app.js              ← Frontend logic
+    ├── index.html          ← Dashboard UI (Joints + Vision Panel)
+    ├── style.css           ← Dark premium design system
+    └── app.js              ← Frontend logic (Servos + Vision stream)
 ```
 
 ---
 
-*Manual control system — v1.0. AI integration (biomedical waste classification) to be added in a future phase.*
+*Manual control & vision tracking system — v1.1. Automatic pick-and-place & inverse kinematics to be developed in a future phase.*

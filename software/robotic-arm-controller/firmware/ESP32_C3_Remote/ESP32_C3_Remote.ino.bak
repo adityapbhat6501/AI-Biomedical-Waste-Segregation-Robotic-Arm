@@ -1,0 +1,341 @@
+/*
+ * ============================================================
+ * ESP32-C3 Mini — Robotic Arm Physical Remote Controller
+ * Hardware: ESP32-C3 Mini + 2x Analog Joysticks
+ * Communication: ESP-NOW Open Broadcast (FF:FF:FF:FF:FF:FF)
+ * Target: Main ESP32 DevKit V1 (running robotic_arm_esp32.ino)
+ * ============================================================
+ */
+
+#include <Arduino.h>
+#include <WiFi.h>
+#include <esp_now.h>
+#include <esp_wifi.h>
+
+// ════════════════════════════════════════════════════════════
+// 1. CONFIGURATION SECTION
+// ════════════════════════════════════════════════════════════
+
+// ── Open Broadcast Mode (No MAC address matching needed!) ─────
+uint8_t BROADCAST_MAC[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+// ── Wi-Fi Channel ───────────────────────────────────────────
+#define WIFI_CHANNEL 1
+
+// ── Pin Assignments ─────────────────────────────────────────
+#define PIN_JOY1_X 0 // ADC1_CH0 — Base
+#define PIN_JOY1_Y 1 // ADC1_CH1 — Shoulder
+#define PIN_JOY2_X 2 // ADC1_CH2 — Wrist
+#define PIN_JOY2_Y 3 // ADC1_CH3 — Elbow
+
+#define PIN_BTN_OPEN 21  // Gripper Open (Active LOW)
+#define PIN_BTN_CLOSE 20 // Gripper Close (Active LOW)
+#define PIN_BTN_HOME 10  // Home (Active LOW)
+#define PIN_BTN_STOP 9   // Emergency Stop (Active LOW)
+#define PIN_BTN_MODE 4   // Mode Toggle (Active LOW)
+
+// ── Physical Buttons Option ─────────────────────────────────
+// Set to true ONLY if physical buttons are wired to GPIO9, 10, 20, 21.
+#define ENABLE_PHYSICAL_BUTTONS false
+
+// ── Joystick Calibration Constants ──────────────────────────
+int joy1_center_x = 2224;
+int joy1_center_y = 2270;
+int joy2_center_x = 2715;
+int joy2_center_y = 2216;
+
+#define JOY_DEADZONE 120
+
+#define INVERT_JOY1_X false // Base
+#define INVERT_JOY1_Y false // Shoulder
+#define INVERT_JOY2_X false // Wrist
+#define INVERT_JOY2_Y false // Elbow
+
+// ── Transmission Timing ─────────────────────────────────────
+#define SEND_INTERVAL_MS 40       // 25 Hz update rate (controlled, smooth)
+#define HEARTBEAT_INTERVAL_MS 400 // Periodic heartbeat rate when idle
+
+// ════════════════════════════════════════════════════════════
+// 2. PROTOCOL PACKET DEFINITION (MATCHES MAIN ESP32)
+// ════════════════════════════════════════════════════════════
+
+#define REMOTE_PROTOCOL_VERSION 1
+
+enum RemoteMsgType : uint8_t { MSG_HEARTBEAT = 0, MSG_CONTROL = 1 };
+
+#pragma pack(push, 1)
+struct RemotePacket {
+  uint8_t version;         // Protocol version (1)
+  uint8_t msgType;         // 0 = HEARTBEAT, 1 = CONTROL
+  uint32_t seq;            // Sequence counter
+  uint8_t remoteEnabled;   // 1 = enabled, 0 = disabled
+  int16_t axisBase;        // Normalized deflection: -100 to +100
+  int16_t axisShoulder;    // Normalized deflection: -100 to +100
+  int16_t axisElbow;       // Normalized deflection: -100 to +100
+  int16_t axisWrist;       // Normalized deflection: -100 to +100
+  uint8_t btnGripperOpen;  // 1 = press event
+  uint8_t btnGripperClose; // 1 = press event
+  uint8_t btnHome;         // 1 = press event
+  uint8_t btnStop;         // 1 = press event
+};
+#pragma pack(pop)
+
+// ════════════════════════════════════════════════════════════
+// 3. STATE VARIABLES
+// ════════════════════════════════════════════════════════════
+
+bool remoteEnabled = true;
+uint32_t packetSequence = 0;
+unsigned long lastSendTime = 0;
+esp_now_peer_info_t peerInfo;
+
+struct ButtonState {
+  uint8_t pin;
+  bool lastReading;
+  bool state;
+  unsigned long lastDebounceTime;
+  bool pressedEvent;
+};
+
+ButtonState btnOpen = {PIN_BTN_OPEN, HIGH, HIGH, 0, false};
+ButtonState btnClose = {PIN_BTN_CLOSE, HIGH, HIGH, 0, false};
+ButtonState btnHome = {PIN_BTN_HOME, HIGH, HIGH, 0, false};
+ButtonState btnStop = {PIN_BTN_STOP, HIGH, HIGH, 0, false};
+ButtonState btnMode = {PIN_BTN_MODE, HIGH, HIGH, 0, false};
+
+const unsigned long DEBOUNCE_DELAY_MS = 45;
+
+// ════════════════════════════════════════════════════════════
+// 4. HELPER FUNCTIONS
+// ════════════════════════════════════════════════════════════
+
+void updateButton(ButtonState &btn) {
+  bool reading = digitalRead(btn.pin);
+  btn.pressedEvent = false;
+
+  if (reading != btn.lastReading) {
+    btn.lastDebounceTime = millis();
+  }
+
+  if ((millis() - btn.lastDebounceTime) > DEBOUNCE_DELAY_MS) {
+    if (reading != btn.state) {
+      btn.state = reading;
+      if (btn.state == LOW) {
+        btn.pressedEvent = true;
+      }
+    }
+  }
+
+  btn.lastReading = reading;
+}
+
+int16_t processJoystickAxis(int rawValue, int center, bool invert) {
+  int diff = rawValue - center;
+
+  if (abs(diff) <= JOY_DEADZONE) {
+    return 0;
+  }
+
+  int16_t deflection = 0;
+  if (diff > 0) {
+    int maxPositive = 4095 - center - JOY_DEADZONE;
+    if (maxPositive > 0) {
+      deflection = (int16_t)(((diff - JOY_DEADZONE) * 100) / maxPositive);
+    }
+  } else {
+    int maxNegative = center - JOY_DEADZONE;
+    if (maxNegative > 0) {
+      deflection = (int16_t)(((diff + JOY_DEADZONE) * 100) / maxNegative);
+    }
+  }
+
+  if (deflection > 100)
+    deflection = 100;
+  if (deflection < -100)
+    deflection = -100;
+
+  if (invert) {
+    deflection = -deflection;
+  }
+
+  return deflection;
+}
+
+bool sendPacket(const RemotePacket &packet) {
+  esp_err_t res = esp_now_send(BROADCAST_MAC, (const uint8_t *)&packet,
+                               sizeof(RemotePacket));
+  return (res == ESP_OK);
+}
+
+// ════════════════════════════════════════════════════════════
+// 5. SETUP
+// ════════════════════════════════════════════════════════════
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+
+  Serial.println("\n==========================================");
+  Serial.println(" ESP32-C3 Mini Remote Controller Starting ");
+  Serial.println("==========================================");
+
+  analogReadResolution(12);
+
+#if ENABLE_PHYSICAL_BUTTONS
+  pinMode(PIN_BTN_OPEN, INPUT_PULLUP);
+  pinMode(PIN_BTN_CLOSE, INPUT_PULLUP);
+  pinMode(PIN_BTN_HOME, INPUT_PULLUP);
+  pinMode(PIN_BTN_STOP, INPUT_PULLUP);
+  pinMode(PIN_BTN_MODE, INPUT_PULLUP);
+#endif
+
+  Serial.println("Measuring resting joystick centers (keep centered)...");
+  long sum1X = 0, sum1Y = 0, sum2X = 0, sum2Y = 0;
+  for (int i = 0; i < 20; i++) {
+    sum1X += analogRead(PIN_JOY1_X);
+    sum1Y += analogRead(PIN_JOY1_Y);
+    sum2X += analogRead(PIN_JOY2_X);
+    sum2Y += analogRead(PIN_JOY2_Y);
+    delay(15);
+  }
+  if (sum1X / 20 > 200)
+    joy1_center_x = sum1X / 20;
+  if (sum1Y / 20 > 200)
+    joy1_center_y = sum1Y / 20;
+  if (sum2X / 20 > 200)
+    joy2_center_x = sum2X / 20;
+  if (sum2Y / 20 > 200)
+    joy2_center_y = sum2Y / 20;
+  Serial.printf("CALIBRATED CENTERS -> J1:(%d,%d) J2:(%d,%d)\n", joy1_center_x,
+                joy1_center_y, joy2_center_x, joy2_center_y);
+
+  WiFi.mode(WIFI_STA);
+
+  esp_wifi_set_promiscuous(true);
+  esp_wifi_set_channel(WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
+  esp_wifi_set_promiscuous(false);
+
+  if (esp_now_init() != ESP_OK) {
+    Serial.println("ERROR: ESP-NOW Init Failed!");
+    return;
+  }
+  Serial.println("INFO: ESP-NOW Initialized successfully");
+
+  memset(&peerInfo, 0, sizeof(peerInfo));
+  memcpy(peerInfo.peer_addr, BROADCAST_MAC, 6);
+  peerInfo.channel = WIFI_CHANNEL;
+  peerInfo.encrypt = false;
+
+  if (esp_now_add_peer(&peerInfo) != ESP_OK) {
+    Serial.println("WARNING: Failed to add broadcast peer.");
+  } else {
+    Serial.println("INFO: Open Broadcast Peer Added (FF:FF:FF:FF:FF:FF)");
+  }
+
+  Serial.println(
+      "INFO: Remote Mode is ACTIVE (Open Broadcasting on Channel 1)");
+  Serial.println("READY");
+}
+
+// ════════════════════════════════════════════════════════════
+// 6. MAIN LOOP
+// ════════════════════════════════════════════════════════════
+
+void loop() {
+#if ENABLE_PHYSICAL_BUTTONS
+  updateButton(btnOpen);
+  updateButton(btnClose);
+  updateButton(btnHome);
+  updateButton(btnStop);
+
+  if (btnStop.pressedEvent) {
+    Serial.println("EVENT: EMERGENCY STOP PRESSED!");
+    RemotePacket stopPacket;
+    memset(&stopPacket, 0, sizeof(RemotePacket));
+    stopPacket.version = REMOTE_PROTOCOL_VERSION;
+    stopPacket.msgType = MSG_CONTROL;
+    stopPacket.seq = ++packetSequence;
+    stopPacket.remoteEnabled = remoteEnabled ? 1 : 0;
+    stopPacket.btnStop = 1;
+    sendPacket(stopPacket);
+    return;
+  }
+
+  bool openEvent = btnOpen.pressedEvent;
+  bool closeEvent = btnClose.pressedEvent;
+  if (openEvent && closeEvent) {
+    openEvent = false;
+    closeEvent = false;
+  }
+  bool homeEvent = btnHome.pressedEvent;
+#else
+  bool openEvent = false;
+  bool closeEvent = false;
+  bool homeEvent = false;
+#endif
+
+  int rawJoy1X = analogRead(PIN_JOY1_X);
+  int rawJoy1Y = analogRead(PIN_JOY1_Y);
+  int rawJoy2X = analogRead(PIN_JOY2_X);
+  int rawJoy2Y = analogRead(PIN_JOY2_Y);
+
+  int16_t baseDeflection =
+      processJoystickAxis(rawJoy1X, joy1_center_x, INVERT_JOY1_X);
+  int16_t shoulderDeflection =
+      processJoystickAxis(rawJoy1Y, joy1_center_y, INVERT_JOY1_Y);
+  int16_t wristDeflection =
+      processJoystickAxis(rawJoy2X, joy2_center_x, INVERT_JOY2_X);
+  int16_t elbowDeflection =
+      processJoystickAxis(rawJoy2Y, joy2_center_y, INVERT_JOY2_Y);
+
+  bool hasMotion = (baseDeflection != 0 || shoulderDeflection != 0 ||
+                    elbowDeflection != 0 || wristDeflection != 0);
+
+  bool hasButtonEvent = (openEvent || closeEvent || homeEvent);
+
+  unsigned long now = millis();
+  unsigned long timeSinceLastSend = now - lastSendTime;
+
+  bool shouldSend = false;
+  if (remoteEnabled) {
+    if (hasMotion || hasButtonEvent) {
+      shouldSend = (timeSinceLastSend >= SEND_INTERVAL_MS);
+    } else {
+      shouldSend = (timeSinceLastSend >= HEARTBEAT_INTERVAL_MS);
+    }
+  }
+
+  if (shouldSend) {
+    lastSendTime = now;
+
+    RemotePacket packet;
+    memset(&packet, 0, sizeof(RemotePacket));
+    packet.version = REMOTE_PROTOCOL_VERSION;
+    packet.msgType =
+        (hasMotion || hasButtonEvent) ? MSG_CONTROL : MSG_HEARTBEAT;
+    packet.seq = ++packetSequence;
+    packet.remoteEnabled = remoteEnabled ? 1 : 0;
+    packet.axisBase = baseDeflection;
+    packet.axisShoulder = shoulderDeflection;
+    packet.axisElbow = elbowDeflection;
+    packet.axisWrist = wristDeflection;
+    packet.btnGripperOpen = openEvent ? 1 : 0;
+    packet.btnGripperClose = closeEvent ? 1 : 0;
+    packet.btnHome = homeEvent ? 1 : 0;
+    packet.btnStop = 0;
+
+    bool ok = sendPacket(packet);
+
+    static unsigned long lastDebugPrint = 0;
+    if (now - lastDebugPrint > 400) {
+      lastDebugPrint = now;
+      Serial.printf("TX seq:%lu J1:(%d,%d) J2:(%d,%d) Deflect[B:%d S:%d E:%d "
+                    "W:%d] Sent:%s\n",
+                    packet.seq, rawJoy1X, rawJoy1Y, rawJoy2X, rawJoy2Y,
+                    packet.axisBase, packet.axisShoulder, packet.axisElbow,
+                    packet.axisWrist, ok ? "OK" : "FAIL");
+    }
+  }
+
+  delay(5);
+}

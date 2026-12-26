@@ -25,6 +25,36 @@
     </div>
   </header>
 
+  <!-- ═══════════════════════════════════════ MODE SELECTOR ══ -->
+  <div class="mode-bar">
+    <div class="mode-bar-left">
+      <span class="mode-bar-label">SYSTEM MODE:</span>
+      <div class="mode-pill-group">
+        <button id="btn-mode-manual" class="btn-mode-pill active" data-mode="MANUAL" title="Standard web slider control">
+          <span class="mode-pill-icon">🕹️</span> MANUAL
+        </button>
+        <button id="btn-mode-autonomous" class="btn-mode-pill" data-mode="AUTONOMOUS" title="Vision-based red object tracking or Sensor-based pick and place">
+          <span class="mode-pill-icon">⚡</span> AUTONOMOUS
+        </button>
+        <button id="btn-mode-remote" class="btn-mode-pill" data-mode="REMOTE" title="ESP32-C3 physical joystick remote control">
+          <span class="mode-pill-icon">🎮</span> REMOTE (C3 MINI)
+        </button>
+      </div>
+    </div>
+    <div class="mode-bar-right">
+      <div id="remote-status-badge" class="remote-badge disconnected">
+        <span class="remote-dot"></span>
+        <span id="remote-status-text">REMOTE: WAITING / DISCONNECTED</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Mode Active Warning / Info Banner -->
+  <div id="remote-mode-banner" class="remote-mode-banner" style="display:none;">
+    <span class="remote-mode-banner-dot"></span>
+    <span id="remote-mode-banner-text">🎮 REMOTE MODE ACTIVE — Arm is controlled directly by the physical ESP32-C3 joystick remote over ESP-NOW. Web sliders are locked. Emergency Stop remains active!</span>
+  </div>
+
   <!-- ═══════════════════════════════════════ MAIN GRID ══ -->
   <div class="main-grid">
 
@@ -34,7 +64,7 @@
       <!-- Connection Panel -->
       <div class="panel">
         <div class="panel-header">
-          <span class="panel-title">Serial Connection</span>
+          <span class="panel-title">Serial Connection (Main ESP32)</span>
           <button id="btn-refresh-ports" class="btn btn-sm btn-secondary" data-tip="Refresh port list">⟳ Refresh</button>
         </div>
         <div class="panel-body">
@@ -47,6 +77,139 @@
             <button id="btn-connect"    class="btn btn-primary">Connect</button>
             <button id="btn-disconnect" class="btn btn-secondary" disabled>Disconnect</button>
             <button id="btn-ping"       class="btn btn-secondary btn-sm" data-tip="Send PING to ESP32" disabled>PING</button>
+          </div>
+
+          <!-- Remote Controller USB Port Row -->
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color,#333);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted,#aaa);letter-spacing:0.5px;">🎮 ESP32-C3 USB REMOTE</span>
+              <div id="remote-conn-badge" class="conn-badge" style="padding:2px 8px;font-size:0.7rem;">
+                <span class="conn-dot"></span>
+                <span id="remote-conn-text">DISCONNECTED</span>
+              </div>
+            </div>
+            <div class="conn-row">
+              <div class="select-wrapper" style="max-width:200px;">
+                <select id="remote-port-select">
+                  <option value="">Select Remote Port…</option>
+                </select>
+              </div>
+              <button id="btn-remote-connect" class="btn btn-sm btn-primary">Connect</button>
+              <button id="btn-remote-disconnect" class="btn btn-sm btn-secondary" disabled>Disconnect</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════ STEPPER JOINTS PANEL ═══════════════════════ -->
+      <div class="panel" id="panel-steppers">
+        <div class="panel-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="panel-title">Stepper Joints (Base + Shoulder)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div id="stepper-conn-badge" class="conn-badge" style="padding:4px 10px;font-size:0.75rem;">
+              <span class="conn-dot"></span>
+              <span id="stepper-conn-text">DISCONNECTED</span>
+            </div>
+            <span id="stepper-state-badge" class="stepper-badge unhomed">UNHOMED</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <!-- Stepper COM port selector row -->
+          <div class="conn-row" style="margin-bottom:14px;">
+            <div class="select-wrapper" style="max-width:200px;">
+              <select id="stepper-port-select">
+                <option value="">Select Stepper Port…</option>
+              </select>
+            </div>
+            <button id="btn-stepper-connect" class="btn btn-sm btn-primary">Connect</button>
+            <button id="btn-stepper-disconnect" class="btn btn-sm btn-secondary" disabled>Disconnect</button>
+          </div>
+
+          <!-- Lock / Status banner -->
+          <div id="stepper-lock-banner" class="stepper-lock-banner" data-tip="Home the arm first. Motors are locked until homing completes.">
+            <span class="stepper-lock-icon">🔒</span>
+            <span id="stepper-lock-text">Motors are locked until homing completes. Click <strong>↻ HOME CW</strong> or <strong>↺ HOME CCW</strong> to begin.</span>
+          </div>
+
+          <!-- Stepper sliders grid -->
+          <div class="stepper-grid">
+            <!-- Base Stepper Card -->
+            <div class="stepper-card" id="card-stepper-base">
+              <div class="stepper-card-header">
+                <div class="stepper-card-title">
+                  <span class="stepper-joint-tag">JOINT 0</span>
+                  <strong>BASE (YAW)</strong>
+                  <span class="stepper-driver-tag">DRV8825</span>
+                </div>
+                <div class="stepper-readouts">
+                  <span class="stepper-target-val" id="stepper-base-target">90.0°</span>
+                  <span class="stepper-actual-val" id="stepper-base-actual">Act: 90.0°</span>
+                </div>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="stepper-slider-base" min="-180" max="180" value="90" step="0.5" disabled />
+                <div class="slider-track-fill" id="stepper-fill-base"></div>
+              </div>
+              <div class="slider-limits">
+                <span id="stepper-base-min">-180°</span>
+                <span id="stepper-base-max">180°</span>
+              </div>
+            </div>
+
+            <!-- Shoulder Stepper Card -->
+            <div class="stepper-card" id="card-stepper-shoulder">
+              <div class="stepper-card-header">
+                <div class="stepper-card-title">
+                  <span class="stepper-joint-tag">JOINT 1</span>
+                  <strong>SHOULDER (PITCH)</strong>
+                  <span class="stepper-driver-tag">DRV8825</span>
+                </div>
+                <div class="stepper-readouts">
+                  <span class="stepper-target-val" id="stepper-shoulder-target">90.0°</span>
+                  <span class="stepper-actual-val" id="stepper-shoulder-actual">Act: 90.0°</span>
+                </div>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="stepper-slider-shoulder" min="-180" max="180" value="90" step="0.5" disabled />
+                <div class="slider-track-fill" id="stepper-fill-shoulder"></div>
+              </div>
+              <div class="slider-limits">
+                <span id="stepper-shoulder-min">-180°</span>
+                <span id="stepper-shoulder-max">180°</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stepper Action buttons -->
+          <div class="action-row" style="margin-top:16px;">
+            <button id="btn-stepper-home-cw" class="btn btn-success" disabled>
+              <span id="stepper-home-spinner-cw" class="spinner" style="display:none;"></span>
+              ↻ HOME CW
+            </button>
+            <button id="btn-stepper-home-ccw" class="btn btn-success" disabled>
+              <span id="stepper-home-spinner-ccw" class="spinner" style="display:none;"></span>
+              ↺ HOME CCW
+            </button>
+            <button id="btn-stepper-stop" class="btn btn-danger" disabled>⛔ STOP</button>
+            <button id="btn-stepper-clear" class="btn btn-warn" style="display:none;">✓ CLEAR STOP</button>
+          </div>
+
+          <!-- Forward Kinematics (FK) View -->
+          <div class="fk-section">
+            <div class="fk-header">
+              <span class="panel-subtitle">Forward Kinematics (FK) Live Pose</span>
+              <div class="fk-coords" id="fk-coords">
+                <span>r: <strong id="fk-r">--</strong>mm</span>
+                <span>z: <strong id="fk-z">--</strong>mm</span>
+                <span>x: <strong id="fk-x">--</strong>mm</span>
+                <span>y: <strong id="fk-y">--</strong>mm</span>
+              </div>
+            </div>
+            <div class="fk-canvas-wrapper">
+              <canvas id="fk-canvas" width="480" height="220" class="fk-canvas"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -81,6 +244,188 @@
 
     <!-- ── Right Column ───────────────────────────────── -->
     <div class="col-right">
+
+      <!-- Vision & Object Tracking -->
+      <div class="panel" id="panel-vision">
+        <div class="panel-header">
+          <span class="panel-title">Vision &amp; Object Tracking</span>
+          <span id="vision-status-badge" class="vision-badge idle">OFFLINE</span>
+        </div>
+        <div class="panel-body">
+          <!-- Camera Preview Viewport -->
+          <div class="vision-viewport">
+            <div id="vision-placeholder" class="vision-placeholder">
+              <span class="vision-placeholder-icon">📷</span>
+              <span class="vision-placeholder-title">Camera Inactive</span>
+              <span class="text-dim text-sm">Click Start Tracking to launch red-object detection</span>
+            </div>
+            <img id="vision-feed" class="vision-feed" alt="Laptop Camera Stream" style="display:none;" />
+            <div id="vision-pill-overlay" class="vision-pill-overlay" style="display:none;">
+              <span id="vision-pill-dot" class="vision-dot"></span>
+              <span id="vision-pill-text">NO RED OBJECT</span>
+            </div>
+          </div>
+
+          <!-- Live Metrics & Detection Info -->
+          <div class="vision-stats-grid">
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">DETECTION</span>
+              <span id="vision-stat-detection" class="vision-stat-value text-dim">NO RED OBJECT</span>
+            </div>
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">CENTER (X, Y)</span>
+              <span id="vision-stat-coords" class="vision-stat-value mono text-dim">—</span>
+            </div>
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">CAMERA</span>
+              <span id="vision-stat-camera" class="vision-stat-value mono text-dim">OFFLINE</span>
+            </div>
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">TRACKING</span>
+              <span id="vision-stat-tracking" class="vision-stat-value mono text-dim">IDLE</span>
+            </div>
+          </div>
+
+          <!-- Camera Source Selector -->
+          <div class="vision-source-box" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="vision-source-input" style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: var(--text-secondary);">CAMERA SOURCE / PHONE STREAM</label>
+              <span id="vision-source-tag" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 180, 255, 0.15); color: var(--accent);">PHONE IP</span>
+            </div>
+            <input type="text" id="vision-source-input" style="width: 100%; padding: 8px 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none; transition: border-color 0.2s;" placeholder="http://192.168.29.88:8080/video or 0" value="http://192.168.29.88:8080/video" />
+            <span style="font-size: 11px; color: var(--text-dim);">Streaming from phone IP Webcam: <code>http://192.168.29.88:8080/video</code> (or <code>0</code> for laptop webcam)</span>
+          </div>
+
+          <!-- Camera Controls -->
+          <div class="vision-btn-row">
+            <button id="btn-vision-start" class="btn btn-primary" style="flex:1;">▶ Start Tracking</button>
+            <button id="btn-vision-stop"  class="btn btn-secondary" style="flex:1;" disabled>⏹ Stop Tracking</button>
+          </div>
+
+          <!-- Arm Reference & Top-View Calibration Controls -->
+          <div class="vision-calib-box" style="margin-top: 10px; margin-bottom: 10px; padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size: 11px; font-weight:600; color:var(--text-secondary); letter-spacing:0.04em;">📍 TOP-VIEW ARM BASE REFERENCE</span>
+              <span id="arm-base-coord-badge" class="mono" style="font-size:11px; color:var(--accent);">X: 240, Y: 330</span>
+            </div>
+            <p class="text-sm text-dim" style="margin:0 0 8px; font-size:11px;">
+              💡 <em>Click directly on the camera feed above to place the Arm Base reference where your arm sits on the table.</em>
+            </p>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button id="btn-center-arm-base" class="btn btn-secondary btn-sm" style="font-size:11px; padding:4px 8px;">⌖ Center Base</button>
+              <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); cursor:pointer; margin-left:auto;">
+                <input type="checkbox" id="chk-base-invert" style="cursor:pointer;" />
+                Invert Base Direction
+              </label>
+              <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); cursor:pointer;">
+                <input type="checkbox" id="chk-auto-pick" style="cursor:pointer;" />
+                Auto-Pick on Align
+              </label>
+            </div>
+          </div>
+
+          <!-- Autonomous Mode Source Selector & Toggle -->
+          <div style="margin-bottom:12px;padding:10px 12px;background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--text-secondary);">AUTONOMOUS SOURCE</span>
+              <div class="mode-pill-group" style="scale:0.9;transform-origin:right center;">
+                <button id="btn-src-camera" class="btn-mode-pill active" style="padding:3px 10px;font-size:11px;">📷 Camera</button>
+                <button id="btn-src-pickup" class="btn-mode-pill" style="padding:3px 10px;font-size:11px;">📦 Pickup Sensor</button>
+              </div>
+            </div>
+            <div class="auto-mode-row" style="margin-top:4px;">
+              <div class="auto-mode-info">
+                <span class="auto-mode-label" id="auto-mode-source-label">⚡ CAMERA AUTONOMOUS</span>
+                <span class="auto-mode-hint text-dim text-sm" id="auto-mode-source-hint">Arm tracks red object automatically</span>
+              </div>
+              <button id="btn-autonomous-toggle" class="btn btn-autonomous" disabled data-enabled="false">
+                ENABLE
+              </button>
+            </div>
+          </div>
+          <div id="auto-mode-banner" class="auto-mode-banner" style="display:none;">
+            <span class="auto-mode-banner-dot"></span>
+            <span id="auto-mode-banner-text">AUTONOMOUS — Manual controls locked. Emergency Stop remains active.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════ PICKUP AUTOMATION PANEL ═══════════════════════ -->
+      <div class="panel" id="panel-pickup" style="display:none;">
+        <div class="panel-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="panel-title">📦 Pickup Sensor Automation</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="pickup-sensor-badge" class="stepper-badge unhomed" style="font-size:0.7rem;padding:2px 8px;">EMPTY</span>
+            <span id="pickup-cycle-badge" class="stepper-badge unhomed" style="font-size:0.7rem;padding:2px 8px;">IDLE</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <!-- Sensor Live Readings & Config Row -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:8px;margin-bottom:12px;">
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">SENSOR TYPE</span>
+              <span id="pickup-stat-type" class="vision-stat-value mono">none</span>
+            </div>
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">DISTANCE / STATUS</span>
+              <span id="pickup-stat-raw" class="vision-stat-value mono text-dim">-- mm</span>
+            </div>
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">BASELINE / THRESHOLD</span>
+              <span id="pickup-stat-base-th" class="vision-stat-value mono text-dim">Base: -- / 30mm</span>
+            </div>
+            <div class="vision-stat-card">
+              <span class="vision-stat-label">LAST ERROR</span>
+              <span id="pickup-stat-error" class="vision-stat-value mono text-dim" style="font-size:11px;">None</span>
+            </div>
+          </div>
+
+          <!-- Sensor Controls Row -->
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+            <button id="btn-pickup-sensor-toggle" class="btn btn-sm btn-secondary">Sensor: OFF</button>
+            <button id="btn-pickup-calibrate" class="btn btn-sm btn-secondary" data-tip="Arm must be at HOME and square empty">⌖ Calibrate Empty</button>
+            <button id="btn-pickup-clear-fault" class="btn btn-sm btn-secondary" style="margin-left:auto;">✓ Clear Fault</button>
+          </div>
+
+          <!-- Threshold and Debounce Config Inline Form -->
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="text-sm text-dim">Threshold:</span>
+              <input type="number" id="pickup-cfg-threshold" min="5" max="300" step="5" value="30" style="width:60px;padding:3px 6px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:4px;font-size:12px;text-align:center;" />
+              <span class="text-sm text-dim">mm</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="text-sm text-dim">Debounce:</span>
+              <input type="number" id="pickup-cfg-debounce" min="100" max="3000" step="100" value="500" style="width:65px;padding:3px 6px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:4px;font-size:12px;text-align:center;" />
+              <span class="text-sm text-dim">ms</span>
+            </div>
+            <button id="btn-pickup-save-cfg" class="btn btn-sm btn-secondary" style="margin-left:auto;padding:3px 8px;font-size:11px;">Save Cfg</button>
+          </div>
+
+          <!-- Taught Poses Manager -->
+          <div style="margin-bottom:12px;">
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--text-secondary);display:block;margin-bottom:6px;">FIXED TAUGHT POSES (Manual Mode Only)</span>
+            <div style="display:flex;flex-direction:column;gap:6px;" id="pickup-poses-list">
+              <!-- Dynamically populated pose cards -->
+            </div>
+          </div>
+
+          <!-- Cycle Controls Row -->
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+            <button id="btn-pickup-start" class="btn btn-primary" style="flex:2;" disabled>▶ Start Auto Pickup</button>
+            <button id="btn-pickup-stop" class="btn btn-secondary" style="flex:1;" disabled>⏹ Stop</button>
+            <button id="btn-pickup-run-once" class="btn btn-secondary" style="flex:1;">Run Once</button>
+          </div>
+
+          <!-- Running Stats and Log Download -->
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text-dim);">
+            <span id="pickup-stats-text">Cycles: 0 | Success: 0 | Failed: 0 | Avg: --ms</span>
+            <a href="/api/pickup/log.csv" class="btn btn-sm btn-secondary" style="font-size:11px;padding:3px 8px;text-decoration:none;" download="pickup_validation.csv">📥 Log CSV</a>
+          </div>
+        </div>
+      </div>
 
       <!-- Saved Positions -->
       <div class="panel">
@@ -147,6 +492,28 @@
             <span class="text-sm text-dim">time(s)</span>
           </div>
 
+          <!-- Playback Mode Selector -->
+          <div class="seq-mode-box">
+            <div class="seq-mode-header">
+              <span class="seq-mode-label">Playback Mode</span>
+              <div class="seq-mode-pills" role="group" aria-label="Sequence playback mode">
+                <button type="button" id="btn-seq-mode-sequential" class="seq-mode-pill active"
+                        data-mode="sequential"
+                        title="Wait until the current step completes before starting the next">
+                  ✓ Wait Complete
+                </button>
+                <button type="button" id="btn-seq-mode-timed" class="seq-mode-pill"
+                        data-mode="timed"
+                        title="Run steps on fixed timer delay only (may overlap long moves)">
+                  ⏱ Timed (Fast)
+                </button>
+              </div>
+            </div>
+            <div id="seq-mode-hint" class="seq-mode-hint">
+              Sequential: waits until each motion finishes completely before starting the next.
+            </div>
+          </div>
+
           <!-- Controls -->
           <div class="sequence-controls" style="margin-top:10px;">
             <button id="btn-seq-run"   class="btn btn-primary" style="flex:1;" disabled>▶ Run Sequence</button>
@@ -199,5 +566,6 @@
 <div id="notif-stack" class="notif-stack"></div>
 
 <script src="app.js"></script>
+<script src="pickup.js"></script>
 </body>
 </html>

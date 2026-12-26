@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "ieee": "P. Corke, Robotics, Vision and Control: Fundamental Algorithms in MATLAB, 2nd ed. Cham, Switzerland: Springer, 2017.",
+    "doi": "10.1007/978-3-319-54413-7",
+    "verified": true
+  },
+  {
+    "id": 2,
+    "ieee": "N. Komitov, Y. Munev, M. Terziyska, M. Sestrimska, V. Mengov, and A. Nikolov, \u201cDesign and implementation of a 3D-printed robotic arm model with five degrees of freedom using an ESP32 microcontroller for control,\u201d Eng. Proc., vol. 154, art. no. 3, 2026, doi: 10.3390/engproc2026154003.",
+    "doi": "10.3390/engproc2026154003",
+    "verified": true
+  },
+  {
+    "id": 3,
+    "ieee": "A. Bhargava and A. Kumar, \u201cArduino controlled robotic arm,\u201d in Proc. Int. Conf. Electron., Commun. Aerosp. Technol. (ICECA), Coimbatore, India, 2017, pp. 376\u2013380, doi: 10.1109/ICECA.2017.8212837.",
+    "doi": "10.1109/ICECA.2017.8212837",
+    "verified": true
+  },
+  {
+    "id": 4,
+    "ieee": "R. V. Sharan and G. C. Onwubolu, \u201cSimulating the arm movements of a stepper motor controlled pick-and-place robot using the stepper motor model,\u201d Int. J. Adv. Sci. Technol., vol. 60, pp. 59\u201366, 2013, doi: 10.14257/ijast.2013.60.06.",
+    "doi": "10.14257/ijast.2013.60.06",
+    "verified": true
+  },
+  {
+    "id": 5,
+    "ieee": "A. A. Mohammed and M. Sunar, \u201cKinematics modeling of a 4-DOF robotic arm,\u201d in Proc. Int. Conf. Control, Autom. Robot. (ICCAR), Singapore, 2015, pp. 87\u201391, doi: 10.1109/ICCAR.2015.7166008.",
+    "doi": "10.1109/ICCAR.2015.7166008",
+    "verified": true
+  },
+  {
+    "id": 6,
+    "ieee": "O. Hock and J. Sedo, \u201cInverse kinematics using transposition method for robotic arm,\u201d in Proc. ELEKTRO, Mikulov, Czech Republic, 2018, pp. 1\u20135, doi: 10.1109/ELEKTRO.2018.8398366.",
+    "doi": "10.1109/ELEKTRO.2018.8398366",
+    "verified": true
+  },
+  {
+    "id": 7,
+    "ieee": "T. Abaas, A. Khleif, and M. Abbood, \u201cKinematics analysis of 5 DOF robotic arm,\u201d Eng. Technol. J., vol. 38, no. 3A, pp. 412\u2013422, 2020, doi: 10.30684/etj.v38i3a.475.",
+    "doi": "10.30684/etj.v38i3a.475",
+    "verified": true
+  },
+  {
+    "id": 8,
+    "ieee": "T. Kato, T. Higashi, and K. Shimizu, \u201cTeleoperation of a robot arm system using pneumatic artificial rubber muscles: Teleoperation over the Internet using UDP and a web camera,\u201d in Proc. Int. Conf. Broadband, Wireless Comput., Commun. Appl. (BWCCA), Fukuoka, Japan, 2010, pp. 714\u2013718, doi: 10.1109/BWCCA.2010.160.",
+    "doi": "10.1109/BWCCA.2010.160",
+    "verified": true
+  },
+  {
+    "id": 9,
+    "ieee": "K. Aishwarya, J. Priyadharshini, and G. Rajeswari, \u201cArduino controlled robotic arm,\u201d Int. J. Trend Sci. Res. Dev., vol. 2, no. 3, pp. 1762\u20131766, 2018, doi: 10.31142/ijtsrd11512.",
+    "doi": "10.31142/ijtsrd11512",
+    "verified": true
+  },
+  {
+    "id": 10,
+    "ieee": "M. P. Sunil, \u201cWaste segregation robot\u2014A Swachh Bharat initiation,\u201d SSRN Electron. J., 2020, doi: 10.2139/ssrn.3690893.",
+    "doi": "10.2139/ssrn.3690893",
+    "verified": true
+  },
+  {
+    "id": 11,
+    "ieee": "J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, \u201cYou only look once: Unified, real-time object detection,\u201d in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), Las Vegas, NV, USA, 2016, pp. 779\u2013788, doi: 10.1109/CVPR.2016.91.",
+    "doi": "10.1109/CVPR.2016.91",
+    "verified": true
+  },
+  {
+    "id": 12,
+    "ieee": "K. He, X. Zhang, S. Ren, and J. Sun, \u201cDeep residual learning for image recognition,\u201d in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), Las Vegas, NV, USA, 2016, pp. 770\u2013778, doi: 10.1109/CVPR.2016.90.",
+    "doi": "10.1109/CVPR.2016.90",
+    "verified": true
+  },
+  {
+    "id": 13,
+    "ieee": "S. Ren, K. He, R. Girshick, and J. Sun, \u201cFaster R-CNN: Towards real-time object detection with region proposal networks,\u201d IEEE Trans. Pattern Anal. Mach. Intell., vol. 39, no. 6, pp. 1137\u20131149, Jun. 2017, doi: 10.1109/TPAMI.2016.2577031.",
+    "doi": "10.1109/TPAMI.2016.2577031",
+    "verified": true
+  },
+  {
+    "id": 14,
+    "ieee": "J. Redmon and A. Farhadi, \u201cYOLOv3: An incremental improvement,\u201d arXiv:1804.02767, 2018.",
+    "doi": "arXiv:1804.02767",
+    "verified": true
+  },
+  {
+    "id": 15,
+    "ieee": "A. Bochkovskiy, C.-Y. Wang, and H.-Y. M. Liao, \u201cYOLOv4: Optimal speed and accuracy of object detection,\u201d arXiv:2004.10934, 2020.",
+    "doi": "arXiv:2004.10934",
+    "verified": true
+  },
+  {
+    "id": 16,
+    "ieee": "M. Shafiq and Z. Gu, \u201cDeep residual learning for image recognition: A survey,\u201d Appl. Sci., vol. 12, no. 18, art. no. 8972, 2022, doi: 10.3390/app12188972.",
+    "doi": "10.3390/app12188972",
+    "verified": true
+  },
+  {
+    "id": 17,
+    "ieee": "C. Weng and L. Zhang, \u201cA survey of object detection models based on deep learning,\u201d Comput. Sci. Technol., 2023, doi: 10.57237/j.cst.2023.02.006.",
+    "doi": "10.57237/j.cst.2023.02.006",
+    "verified": true
+  },
+  {
+    "id": 18,
+    "ieee": "T. Mohite and S. Sankpal, \u201cMachine learning approach for detection and classification of biomedical waste objects,\u201d in AIP Conf. Proc., vol. 2984, 2023, art. no. 020003, doi: 10.1063/5.0175687.",
+    "doi": "10.1063/5.0175687",
+    "verified": true
+  },
+  {
+    "id": 19,
+    "ieee": "G. Rajakumaran, S. Usharani, C. Vincent, and M. Sujatha, \u201cSmart waste management: Waste segregation using machine learning,\u201d J. Phys.: Conf. Ser., vol. 2471, no. 1, art. no. 012030, 2023, doi: 10.1088/1742-6596/2471/1/012030.",
+    "doi": "10.1088/1742-6596/2471/1/012030",
+    "verified": true
+  },
+  {
+    "id": 20,
+    "ieee": "X. Zhang, Z. Dong, and J. He, \u201cDigital twin and hardware-in-the-loop based robotic arm modelling simulation,\u201d J. Phys.: Conf. Ser., vol. 2803, no. 1, art. no. 012053, 2024, doi: 10.1088/1742-6596/2803/1/012053.",
+    "doi": "10.1088/1742-6596/2803/1/012053",
+    "verified": true
+  },
+  {
+    "id": 21,
+    "ieee": "A. Kuppuswamy, S. L. Hariharan, R. B. Kalishwaran, S. Hanuram, and S. A. Kumar, \u201cWireless joystick control robotic arm using ESP32 microcontroller,\u201d Int. J. Res. Publ. Rev., vol. 6, no. 3, pp. 5589\u20135592, 2025, doi: 10.55248/gengpi.6.0325.1268.",
+    "doi": "10.55248/gengpi.6.0325.1268",
+    "verified": true
+  },
+  {
+    "id": 22,
+    "ieee": "B. Siciliano and O. Khatib, Eds., Springer Handbook of Robotics, 2nd ed. Cham, Switzerland: Springer, 2016, doi: 10.1007/978-3-319-32552-1.",
+    "doi": "10.1007/978-3-319-32552-1",
+    "verified": true
+  },
+  {
+    "id": 23,
+    "ieee": "Texas Instruments, \u201cDRV8825 stepper motor controller IC,\u201d datasheet SLVSA73F, rev. July 2014, Dallas, TX, USA, 2014.",
+    "doi": "",
+    "verified": true
+  },
+  {
+    "id": 24,
+    "ieee": "NXP Semiconductors, \u201cPCA9685: 16-channel, 12-bit PWM Fm+ I2C-bus LED controller,\u201d product data sheet, rev. 4, Apr. 2015.",
+    "doi": "",
+    "verified": true
+  },
+  {
+    "id": 25,
+    "ieee": "Espressif Systems, \u201cESP-NOW,\u201d ESP-IDF Programming Guide. [Online]. Available: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html. Accessed: Nov. 23, 2026.",
+    "doi": "",
+    "verified": true
+  }
+]

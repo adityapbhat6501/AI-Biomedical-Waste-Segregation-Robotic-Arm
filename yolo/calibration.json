@@ -1,0 +1,13 @@
+{
+  "arm_base_x": 480,
+  "arm_base_y": 660,
+  "base_invert": false,
+  "reach_min_px": 90,
+  "reach_max_px": 440,
+  "base_center_angle": 90,
+  "drop_angles": {
+    "red": 45,
+    "yellow": 135,
+    "blue": 15
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "_comment": "Configuration for OpenCV Live Red-Object Tracking",
+  "camera": 0,
+  "source": "http://192.168.29.88:8080/video",
+  "armBase": {
+    "x": 240,
+    "y": 330
+  },
+  "baseInvert": false,
+  "autoPick": false,
+  "width": 480,
+  "height": 360,
+  "fps": 20,
+  "quality": 55,
+  "minArea": 400,
+  "hsv": {
+    "hLower1": 0,
+    "hUpper1": 10,
+    "hLower2": 170,
+    "hUpper2": 180,
+    "sMin": 100,
+    "sMax": 255,
+    "vMin": 70,
+    "vMax": 255
+  }
+}

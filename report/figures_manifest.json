@@ -1,0 +1,188 @@
+{
+  "figures": [
+    {
+      "key": "fig_system_arch",
+      "file": "images/fig_system_arch.png",
+      "caption": "System architecture of the implemented prototype.",
+      "width_in": 4.6,
+      "kind": "diagram",
+      "source": "Drawn from firmware and server source (report/make_figures.py)"
+    },
+    {
+      "key": "fig_arm_geometry",
+      "file": "images/fig_arm_geometry.png",
+      "caption": "Link geometry and joint-angle convention used by the dashboard forward-kinematics model.",
+      "width_in": 4.2,
+      "kind": "diagram",
+      "source": "Drawn from the forward-kinematics constants L1 = 150 mm and L2 = 140 mm"
+    },
+    {
+      "key": "fig_state_machine",
+      "file": "images/fig_state_machine.png",
+      "caption": "Stepper controller state machine of firmware version 2.2.0.",
+      "width_in": 4.4,
+      "kind": "diagram",
+      "source": "Drawn from stepper_controller_esp32.ino"
+    },
+    {
+      "key": "fig_front",
+      "file": "images/fig_front.jpg",
+      "caption": "Assembled arm viewed from the front.",
+      "width_in": 2.6,
+      "kind": "photograph",
+      "source": "images/robot_front (workspace photograph, unmodified)"
+    },
+    {
+      "key": "fig_side",
+      "file": "images/fig_side.jpg",
+      "caption": "Arm on the workbench viewed from the side.",
+      "width_in": 2.1,
+      "kind": "photograph",
+      "source": "images/robot_side (workspace photograph, unmodified)"
+    },
+    {
+      "key": "fig_dashboard",
+      "file": "images/fig_dashboard.jpg",
+      "caption": "Browser dashboard with joint controls and the digital-twin view.",
+      "width_in": 3.6,
+      "kind": "photograph",
+      "source": "images/robot_software (workspace photograph, unmodified)"
+    },
+    {
+      "key": "fig_overall_flow",
+      "file": "images/fig_overall_flow.png",
+      "caption": "Overall system algorithm from power-up to motion.",
+      "width_in": 3.5,
+      "kind": "diagram",
+      "source": "Drawn from the commissioning sequence in the firmware and server"
+    },
+    {
+      "key": "fig_homing_flow",
+      "file": "images/fig_homing_flow.png",
+      "caption": "Homing flowchart for the shared limit switch.",
+      "width_in": 3.7,
+      "kind": "diagram",
+      "source": "Drawn from runHomingSequence() in stepper_controller_esp32.ino"
+    },
+    {
+      "key": "fig_routing_flow",
+      "file": "images/fig_routing_flow.png",
+      "caption": "Command routing and gating in the Main ESP32.",
+      "width_in": 4.6,
+      "kind": "diagram",
+      "source": "Drawn from handleCommand() in robotic_arm_esp32.ino"
+    },
+    {
+      "key": "fig_vision_flow",
+      "file": "images/fig_vision_flow.png",
+      "caption": "Vision servoing and pick sequence.",
+      "width_in": 4.2,
+      "kind": "diagram",
+      "source": "Drawn from the HSV tracker and server autonomous-mode logic"
+    },
+    {
+      "key": "fig_dfd0",
+      "file": "images/fig_dfd0.png",
+      "caption": "Data-flow diagram, level 0 (context diagram).",
+      "width_in": 4.1,
+      "kind": "diagram",
+      "source": "Drawn from the external interfaces of the system"
+    },
+    {
+      "key": "fig_dfd1",
+      "file": "images/fig_dfd1.png",
+      "caption": "Data-flow diagram, level 1.",
+      "width_in": 5.4,
+      "kind": "diagram",
+      "source": "Drawn from the server, bridge, stepper and vision modules"
+    },
+    {
+      "key": "fig_wiring",
+      "file": "images/fig_wiring.png",
+      "caption": "Circuit and wiring diagram of the prototype.",
+      "width_in": 5.0,
+      "kind": "diagram",
+      "source": "Drawn from the pin assignments in both ESP32 sketches"
+    },
+    {
+      "key": "fig_power",
+      "file": "images/fig_power.png",
+      "caption": "Power distribution and grounding.",
+      "width_in": 4.1,
+      "kind": "diagram",
+      "source": "Drawn from the wiring and supply arrangement"
+    },
+    {
+      "key": "fig_sequence",
+      "file": "images/fig_sequence.png",
+      "caption": "Message sequence for homing followed by a stepper move.",
+      "width_in": 4.8,
+      "kind": "diagram",
+      "source": "Drawn from the exact command and event strings in the firmware and server"
+    },
+    {
+      "key": "fig_yolo_results",
+      "file": "images/fig_yolo_results.png",
+      "caption": "YOLO training and validation curves for the cap detector.",
+      "width_in": 5.2,
+      "kind": "result",
+      "source": "yolo/runs/cap_detector/results.png (training output, unmodified)"
+    },
+    {
+      "key": "fig_confusion",
+      "file": "images/fig_confusion.png",
+      "caption": "Normalised confusion matrix for the cap detector.",
+      "width_in": 3.4,
+      "kind": "result",
+      "source": "yolo/runs/cap_detector/confusion_matrix_normalized.png (training output, unmodified)"
+    },
+    {
+      "key": "fig_pr_curve",
+      "file": "images/fig_pr_curve.png",
+      "caption": "Precision-recall curve for the cap detector.",
+      "width_in": 4.1,
+      "kind": "result",
+      "source": "yolo/runs/cap_detector/BoxPR_curve.png (training output, unmodified)"
+    },
+    {
+      "key": "fig_val_pred",
+      "file": "images/fig_val_pred.jpg",
+      "caption": "Validation batch predictions for the cap detector.",
+      "width_in": 3.4,
+      "kind": "result",
+      "source": "yolo/runs/cap_detector/val_batch0_pred.jpg (training output, unmodified)"
+    },
+    {
+      "key": "fig_side2",
+      "file": "images/fig_side2.jpg",
+      "caption": "Second side view of the assembled arm.",
+      "width_in": 2.2,
+      "kind": "photograph",
+      "source": "images/robot_side2 (workspace photograph, unmodified)"
+    },
+    {
+      "key": "fig_control_box",
+      "file": "images/fig_control_box.jpg",
+      "caption": "Control box housing the two ESP32 boards, the PCA9685 and the stepper drivers.",
+      "width_in": 2.2,
+      "kind": "photograph",
+      "source": "images/WhatsApp Image 2026-11-24 at 11.51.31 AM.jpeg (workspace photograph, re-encoded)"
+    },
+    {
+      "key": "fig_arm_new_01",
+      "file": "images_new/arm_new_01.jpg",
+      "caption": "Latest version of the arm, view 1.",
+      "width_in": 2.8,
+      "kind": "photograph",
+      "source": "images/WhatsApp Image 2026-11-23 at 11.10.32 AM.jpeg (workspace photograph, re-encoded)"
+    },
+    {
+      "key": "fig_arm_new_02",
+      "file": "images_new/arm_new_02.jpg",
+      "caption": "Latest version of the arm, view 2.",
+      "width_in": 2.8,
+      "kind": "photograph",
+      "source": "images/WhatsApp Image 2026-11-23 at 11.10.36 AM.jpeg (workspace photograph, re-encoded)"
+    }
+  ]
+}

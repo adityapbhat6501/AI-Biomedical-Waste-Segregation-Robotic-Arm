@@ -27,10 +27,14 @@
 #include "communication.h"
 #include "config.h"
 #include "utils.h"
+#include "servo.h"
+#include "gripper.h"
+#include "arm_control.h"
 
 #include <Arduino.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdlib.h>
 
 /* ===========================================================================
  * Private State
@@ -134,7 +138,52 @@ CommandId_t communication_read(void)
     Serial.print(s_rx_buffer);
     Serial.println(F("\""));
 
-    /* Parse to a command ID */
+    /* Check for PING health check */
+    if (strcmp(s_rx_buffer, "PING") == 0) {
+        Serial.println("PONG");
+        memset(s_rx_buffer, 0, sizeof(s_rx_buffer));
+        s_rx_index = 0;
+        return CMD_ID_UNKNOWN;
+    }
+
+    /* Check for SET / SETBLK joint commands */
+    if (strncmp(s_rx_buffer, "SET,", 4) == 0 || strncmp(s_rx_buffer, "SETBLK,", 7) == 0) {
+        const char *p = strchr(s_rx_buffer, ',');
+        if (p != NULL) {
+            int ch = atoi(p + 1);
+            const char *p2 = strchr(p + 1, ',');
+            if (p2 != NULL) {
+                int angle = atoi(p2 + 1);
+                if (ch == SERVO_CHANNEL_GRIPPER) {
+                    if (angle < 45) { gripper_close(); } else { gripper_open(); }
+                } else if (ch >= 0 && ch < SERVO_JOINT_COUNT) {
+                    servo_move_smooth((uint8_t)ch, (uint8_t)angle);
+                }
+                Serial.print(F("OK,"));
+                Serial.print(ch);
+                Serial.print(F(","));
+                Serial.println(angle);
+            }
+        }
+        memset(s_rx_buffer, 0, sizeof(s_rx_buffer));
+        s_rx_index = 0;
+        return CMD_ID_UNKNOWN;
+    }
+
+    /* Check for targeted PICK: PICK,<base>,<shoulder>,<elbow>,<wrist> */
+    if (strncmp(s_rx_buffer, "PICK,", 5) == 0) {
+        int b = 90, s = 60, e = 110, w = 70;
+        if (sscanf(s_rx_buffer + 5, "%d,%d,%d,%d", &b, &s, &e, &w) >= 4) {
+            communication_send_status(STATUS_MSG_BUSY);
+            arm_pick_object_at((uint8_t)b, (uint8_t)s, (uint8_t)e, (uint8_t)w);
+            communication_send_status(STATUS_MSG_DONE);
+        }
+        memset(s_rx_buffer, 0, sizeof(s_rx_buffer));
+        s_rx_index = 0;
+        return CMD_ID_UNKNOWN;
+    }
+
+    /* Parse to a standard command ID */
     CommandId_t cmd_id = comm_parse_command(s_rx_buffer);
 
     /* Clear buffer for next command */

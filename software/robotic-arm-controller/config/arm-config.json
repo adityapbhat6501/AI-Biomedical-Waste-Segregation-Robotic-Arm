@@ -3,20 +3,20 @@
   "servos": {
     "base": {
       "channel": 0,
-      "type": "MG996R",
+      "type": "NEMA17",
       "label": "BASE",
-      "minAngle": 10,
-      "maxAngle": 170,
+      "minAngle": -180,
+      "maxAngle": 180,
       "homeAngle": 90,
       "minPulse": 500,
       "maxPulse": 2500
     },
     "shoulder": {
       "channel": 1,
-      "type": "MG996R",
+      "type": "NEMA17",
       "label": "SHOULDER",
-      "minAngle": 20,
-      "maxAngle": 150,
+      "minAngle": -180,
+      "maxAngle": 180,
       "homeAngle": 90,
       "minPulse": 500,
       "maxPulse": 2500
@@ -54,7 +54,7 @@
   },
   "movement": {
     "step": 1,
-    "delayMs": 15
+    "delayMs": 20
   },
   "serial": {
     "baud": 115200

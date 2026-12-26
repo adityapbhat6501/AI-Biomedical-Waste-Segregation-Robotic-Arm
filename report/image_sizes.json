@@ -1,0 +1,94 @@
+{
+  "fig_arm_geometry.png": [
+    1578,
+    939
+  ],
+  "fig_confusion.png": [
+    3000,
+    2250
+  ],
+  "fig_dashboard.jpg": [
+    1600,
+    1200
+  ],
+  "fig_dfd0.png": [
+    1510,
+    890
+  ],
+  "fig_dfd1.png": [
+    1714,
+    1128
+  ],
+  "fig_front.jpg": [
+    1600,
+    1200
+  ],
+  "fig_homing_flow.png": [
+    1476,
+    1297
+  ],
+  "fig_overall_flow.png": [
+    1510,
+    1263
+  ],
+  "fig_power.png": [
+    1510,
+    890
+  ],
+  "fig_pr_curve.png": [
+    2250,
+    1500
+  ],
+  "fig_routing_flow.png": [
+    1680,
+    1094
+  ],
+  "fig_sequence.png": [
+    1714,
+    992
+  ],
+  "fig_side.jpg": [
+    1200,
+    1600
+  ],
+  "fig_control_box.jpg": [
+    1200,
+    1600
+  ],
+  "arm_new_01.jpg": [
+    1600,
+    1200
+  ],
+  "arm_new_02.jpg": [
+    1600,
+    1200
+  ],
+  "fig_side2.jpg": [
+    1200,
+    1600
+  ],
+  "fig_state_machine.png": [
+    1646,
+    1026
+  ],
+  "fig_system_arch.png": [
+    1748,
+    1162
+  ],
+  "fig_val_pred.jpg": [
+    1920,
+    1920
+  ],
+  "fig_vision_flow.png": [
+    1612,
+    1162
+  ],
+  "fig_wiring.png": [
+    1748,
+    1162
+  ],
+  "fig_yolo_results.png": [
+    2400,
+    1200
+  ]
+}

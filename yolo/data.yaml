@@ -1,0 +1,14 @@
+# YOLO Dataset Configuration
+# Cap Detection - Single Class
+
+path: .   # dataset root (relative to data.yaml location)
+
+train: images   # training images folder
+val: images     # using same images for validation (small dataset)
+
+# Number of classes
+nc: 1
+
+# Class names
+names:
+  0: cap

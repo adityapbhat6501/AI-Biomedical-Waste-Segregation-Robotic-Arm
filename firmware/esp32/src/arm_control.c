@@ -228,6 +228,54 @@ void arm_pick_object(void)
 }
 
 /**
+ * @brief Execute a targeted pick-up sequence at custom joint coordinates.
+ */
+void arm_pick_object_at(uint8_t base_deg, uint8_t shoulder_deg, uint8_t elbow_deg, uint8_t wrist_deg)
+{
+    Serial.println(F("[arm_control] Executing: TARGETED PICK"));
+    s_arm_busy = true;
+    s_stop_requested = false;
+
+    /* Step 1: Open gripper before approaching */
+    gripper_open();
+
+    if (arm_check_stop_requested()) { return; }
+
+    /* Step 2: Rotate base to target angle */
+    servo_move_smooth(SERVO_CHANNEL_BASE, base_deg);
+
+    if (arm_check_stop_requested()) { return; }
+
+    /* Step 3: Hover above item (pre-approach) */
+    uint8_t hover_shoulder = (shoulder_deg + 14 > 150) ? 150 : (shoulder_deg + 14);
+    uint8_t hover_elbow    = (elbow_deg + 12 > 160) ? 160 : (elbow_deg + 12);
+    servo_move_smooth(SERVO_CHANNEL_SHOULDER, hover_shoulder);
+    servo_move_smooth(SERVO_CHANNEL_ELBOW, hover_elbow);
+    servo_move_smooth(SERVO_CHANNEL_WRIST, wrist_deg);
+
+    if (arm_check_stop_requested()) { return; }
+
+    /* Step 4: Lower directly onto object */
+    servo_move_smooth(SERVO_CHANNEL_SHOULDER, shoulder_deg);
+    servo_move_smooth(SERVO_CHANNEL_ELBOW, elbow_deg);
+
+    utils_delay_ms(MOTION_SETTLE_DELAY_MS);
+
+    if (arm_check_stop_requested()) { return; }
+
+    /* Step 5: Grasp object */
+    gripper_close();
+
+    utils_delay_ms(MOTION_SETTLE_DELAY_MS);
+
+    /* Step 6: Lift to carry height */
+    arm_lift_to_carry_height();
+
+    s_arm_busy = false;
+    Serial.println(F("[arm_control] TARGETED PICK complete."));
+}
+
+/**
  * @brief Drop the held object into the red waste bin.
  */
 void arm_drop_red(void)

@@ -1,0 +1,73 @@
+{
+  "title": "Hybrid Stepper-Servo 6-DOF Robotic Arm",
+  "subtitle": "A Low-Cost Manipulator with Shared-Switch Homing, Dual-Controller Control and Vision-Assisted Sorting",
+  "document_type": "A project report submitted in partial fulfilment of the requirements for the degree of",
+  "degree": "Bachelor of Engineering",
+  "branch": "Computer Science and Engineering (CSE-IC)",
+  "college": "Rajarajeshwari College of Engineering",
+  "affiliation": "Visvesvaraya Technological University, Belagavi",
+  "academic_year": "2026\u201327",
+  "students": [
+    { "name": "Aditya Bhat", "usn": "__________" },
+    { "name": "__________", "usn": "__________" },
+    { "name": "__________", "usn": "__________" },
+    { "name": "__________", "usn": "__________" }
+  ],
+  "guide": { "name": "__________", "designation": "__________" },
+  "hod": { "name": "__________", "designation": "Head of the Department" },
+  "principal": "Dr. R. Balakrishna",
+  "department": "Department of Computer Science and Engineering (CSE-IC)",
+  "batch": "__________",
+  "place": "Bengaluru",
+  "chapters": [
+    { "file": "content/ch01_introduction.md" },
+    { "file": "content/ch02_objectives.md" },
+    { "file": "content/ch03_motivation.md" },
+    { "file": "content/ch04_literature.md" },
+    { "file": "content/ch05_design.md" },
+    { "file": "content/ch06_tools.md" },
+    { "file": "content/ch07_algorithms.md" },
+    { "file": "content/ch08_working.md" },
+    { "file": "content/ch09_block_circuit.md" },
+    { "file": "content/ch10_methodology.md" },
+    { "file": "content/ch11_overall_working.md" },
+    { "file": "content/ch12_results.md" },
+    { "file": "content/ch13_applications.md" },
+    { "file": "content/ch14_outcome.md" },
+    { "file": "content/ch15_conclusions.md" }
+  ],
+  "backmatter": [
+    { "file": "content/bm01_references.md" },
+    { "file": "content/bm02_papers_presented.md" },
+    { "file": "content/bm03_appendix_a.md" },
+    { "file": "content/bm04_appendix_b.md" },
+    { "file": "content/bm05_appendix_c.md" },
+    { "file": "content/bm06_appendix_d.md" },
+    { "file": "content/bm07_po_pso.md" },
+    { "file": "content/bm08_cost.md" },
+    { "file": "content/bm09_papers_published.md" },
+    { "file": "content/bm10_photographs.md" },
+    { "file": "content/bm11_competitions.md" }
+  ],
+  "flow_without_break": [],
+  "fonts": {
+    "body": "Book Antiqua",
+    "heading": "Book Antiqua",
+    "code": "Consolas"
+  },
+  "sizes_pt": {
+    "body": 10,
+    "chapter": 18,
+    "h2": 16,
+    "h3": 12,
+    "caption": 10,
+    "table": 8.0,
+    "code": 7.5,
+    "header": 9
+  },
+  "line_spacing": 1.5,
+  "first_line_indent_in": 0.3,
+  "margins_in": { "top": 1.0, "bottom": 1.0, "left": 1.0, "right": 1.0 },
+  "max_figure_width_in": 6.2,
+  "page_size": "A4"
+}
